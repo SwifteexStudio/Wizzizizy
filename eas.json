@@ -1,0 +1,22 @@
+{
+  "cli": {
+    "version": ">= 16.0.0"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "withoutCredentials": true,
+      "android": {
+        "buildType": "apk",
+        "config": "native-android.yml"
+      }
+    },
+    "production": {
+      "withoutCredentials": true,
+      "android": {
+        "buildType": "apk",
+        "config": "native-android.yml"
+      }
+    }
+  }
+}
