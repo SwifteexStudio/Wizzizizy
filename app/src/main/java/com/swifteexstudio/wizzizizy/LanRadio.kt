@@ -81,13 +81,14 @@ class LanRadio(
     private fun discoveryLoop() {
         var socket: DatagramSocket? = null
         try {
-            socket = DatagramSocket(null).apply {
+            val activeSocket = DatagramSocket(null).apply {
                 reuseAddress = true
                 broadcast = true
                 soTimeout = DISCOVERY_TIMEOUT_MS
                 bind(InetSocketAddress(DISCOVERY_PORT))
             }
-            discoverySocket = socket
+            socket = activeSocket
+            discoverySocket = activeSocket
             val broadcastAddress = InetAddress.getByName("255.255.255.255")
             var lastBeaconAt = 0L
             val buffer = ByteArray(512)
@@ -98,7 +99,7 @@ class LanRadio(
                     val message = "WIZZIZIZY|1|" + deviceId + "|" + displayName + "|" + AUDIO_PORT
                     val bytes = message.toByteArray(StandardCharsets.UTF_8)
                     try {
-                        socket.send(DatagramPacket(bytes, bytes.size, broadcastAddress, DISCOVERY_PORT))
+                        activeSocket.send(DatagramPacket(bytes, bytes.size, broadcastAddress, DISCOVERY_PORT))
                     } catch (_: Exception) {
                         // A temporarily unavailable Wi-Fi interface should not kill discovery.
                     }
@@ -107,7 +108,7 @@ class LanRadio(
 
                 try {
                     val incoming = DatagramPacket(buffer, buffer.size)
-                    socket.receive(incoming)
+                    activeSocket.receive(incoming)
                     val raw = String(incoming.data, incoming.offset, incoming.length, StandardCharsets.UTF_8)
                     val fields = raw.split("|")
                     if (fields.size >= 5 && fields[0] == "WIZZIZIZY" && fields[1] == "1") {
@@ -161,12 +162,13 @@ class LanRadio(
         var socket: DatagramSocket? = null
         var track: AudioTrack? = null
         try {
-            socket = DatagramSocket(null).apply {
+            val activeSocket = DatagramSocket(null).apply {
                 reuseAddress = true
                 soTimeout = 1000
                 bind(InetSocketAddress(AUDIO_PORT))
             }
-            audioSocket = socket
+            socket = activeSocket
+            audioSocket = activeSocket
 
             val minimum = AudioTrack.getMinBufferSize(
                 SAMPLE_RATE,
@@ -174,7 +176,7 @@ class LanRadio(
                 AudioFormat.ENCODING_PCM_16BIT
             )
             val bufferSize = maxOf(minimum, PACKET_AUDIO_BYTES * 8)
-            track = AudioTrack.Builder()
+            val activeTrack = AudioTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -191,19 +193,20 @@ class LanRadio(
                 .setBufferSizeInBytes(bufferSize)
                 .setTransferMode(AudioTrack.MODE_STREAM)
                 .build()
+            track = activeTrack
 
-            if (track.state != AudioTrack.STATE_INITIALIZED) {
+            if (activeTrack.state != AudioTrack.STATE_INITIALIZED) {
                 throw IllegalStateException("Audio output could not be initialized")
             }
-            track.play()
-            audioTrack = track
+            activeTrack.play()
+            audioTrack = activeTrack
             onStatus("Local radio ready • searching nearby")
 
             val packetBytes = ByteArray(1500)
             while (running) {
                 try {
                     val packet = DatagramPacket(packetBytes, packetBytes.size)
-                    socket.receive(packet)
+                    activeSocket.receive(packet)
                     if (packet.length <= HEADER_BYTES) continue
 
                     val header = ByteBuffer.wrap(packet.data, packet.offset, packet.length)
@@ -213,7 +216,7 @@ class LanRadio(
 
                     val payloadOffset = packet.offset + HEADER_BYTES
                     val payloadLength = packet.length - HEADER_BYTES
-                    track.write(
+                    activeTrack.write(
                         packet.data,
                         payloadOffset,
                         payloadLength,
