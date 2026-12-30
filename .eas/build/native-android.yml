@@ -1,0 +1,17 @@
+build:
+  name: Wizzizizy native Android build
+  steps:
+    - eas/checkout
+    - run:
+        name: Install Gradle and build debug APK
+        command: |
+          set -euo pipefail
+          GRADLE_VERSION="8.9"
+          curl --fail --location --retry 3 "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" --output /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          /tmp/gradle-${GRADLE_VERSION}/bin/gradle --no-daemon --stacktrace assembleDebug
+    - eas/upload_artifact:
+        name: Wizzizizy debug APK
+        inputs:
+          type: application-archive
+          path: app/build/outputs/apk/debug/app-debug.apk
