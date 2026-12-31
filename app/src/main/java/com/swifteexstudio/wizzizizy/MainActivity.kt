@@ -89,7 +89,7 @@ class MainActivity : Activity() {
                 intArrayOf(Color.rgb(11, 16, 32), Color.rgb(17, 23, 43), Color.rgb(21, 19, 47))
             )
         }
-        scroll.addView(page, ScrollView.LayoutParams(
+        scroll.addView(page, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         ))
