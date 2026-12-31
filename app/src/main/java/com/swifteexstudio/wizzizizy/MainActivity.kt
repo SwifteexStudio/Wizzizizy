@@ -3,6 +3,7 @@ package com.swifteexstudio.wizzizizy
 import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
@@ -43,8 +44,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(11, 16, 32)
-        window.navigationBarColor = Color.rgb(11, 16, 32)
+        window.statusBarColor = Color.BLACK
+        window.navigationBarColor = Color.BLACK
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         setContentView(buildScreen())
@@ -68,6 +69,10 @@ class MainActivity : Activity() {
             }
         )
         radio?.start()
+        RadioKeepAliveService.pendingRadio = radio
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            startKeepAliveService()
+        }
 
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_AUDIO)
@@ -78,7 +83,7 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             clipToPadding = false
-            setBackgroundColor(Color.rgb(11, 16, 32))
+            setBackgroundColor(Color.BLACK)
         }
 
         page = LinearLayout(this).apply {
@@ -86,7 +91,7 @@ class MainActivity : Activity() {
             setPadding(dp(20), dp(22), dp(20), dp(28))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(11, 16, 32), Color.rgb(17, 23, 43), Color.rgb(21, 19, 47))
+                intArrayOf(Color.BLACK, 0xFF151515.toInt(), 0xFF202020.toInt())
             )
         }
         scroll.addView(page, FrameLayout.LayoutParams(
@@ -117,12 +122,12 @@ class MainActivity : Activity() {
             setPadding(dp(12), 0, 0, 0)
         }
         brand.addView(text("Wizzizizy", 23f, Color.WHITE, true))
-        brand.addView(text("LOCAL VOICE NETWORK", 10f, 0xFF9CA8C7.toInt(), true).apply {
+        brand.addView(text("LOCAL VOICE NETWORK", 10f, 0xFFBDBDBD.toInt(), true).apply {
             letterSpacing = 0.12f
         })
         header.addView(brand, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
-        val version = text("V1", 11f, 0xFFD9D0FF.toInt(), true).apply {
+        val version = text("V1", 11f, 0xFFFFFFFF.toInt(), true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(13), dp(8), dp(13), dp(8))
             background = rounded(0x337D68E8, 40f)
@@ -131,7 +136,7 @@ class MainActivity : Activity() {
         page.addView(header)
         space(page, 30)
 
-        page.addView(text("YOUR POCKET RADIO", 11f, 0xFF9D8BFF.toInt(), true).apply {
+        page.addView(text("YOUR POCKET RADIO", 11f, 0xFFE0E0E0.toInt(), true).apply {
             letterSpacing = 0.18f
         })
         space(page, 7)
@@ -146,13 +151,13 @@ class MainActivity : Activity() {
         val statusRow = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             orientation = LinearLayout.HORIZONTAL
-            background = rounded(0xFF17243A.toInt(), 18f)
+            background = rounded(0xFF202020.toInt(), 18f)
             setPadding(dp(14), dp(12), dp(14), dp(12))
         }
         val statusDot = TextView(this).apply {
             text = "●"
             textSize = 12f
-            setTextColor(0xFF5FE0B3.toInt())
+            setTextColor(0xFFFFFFFF.toInt())
         }
         statusRow.addView(statusDot)
         networkStatus = text("Starting local radio…", 12f, 0xFFD4DDF1.toInt(), true).apply {
@@ -164,7 +169,7 @@ class MainActivity : Activity() {
         space(page, 18)
 
         val nameCard = card()
-        nameCard.addView(text("YOUR RADIO NAME", 10f, 0xFF9D8BFF.toInt(), true).apply {
+        nameCard.addView(text("YOUR RADIO NAME", 10f, 0xFFE0E0E0.toInt(), true).apply {
             letterSpacing = 0.12f
         })
         space(nameCard, 10)
@@ -176,17 +181,17 @@ class MainActivity : Activity() {
             setSingleLine(true)
             textSize = 14f
             setTextColor(Color.WHITE)
-            setHintTextColor(0xFF7885A3.toInt())
+            setHintTextColor(0xFF888888.toInt())
             hint = "Give your radio a name"
             setPadding(dp(14), 0, dp(10), 0)
-            background = rounded(0xFF111A30.toInt(), 14f)
+            background = rounded(0xFF242424.toInt(), 14f)
             setText(savedName())
             imeOptions = EditorInfo.IME_ACTION_DONE
         }
         nameRow.addView(nameInput, LinearLayout.LayoutParams(0, dp(48), 1f))
         val save = text("SAVE", 11f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
-            background = rounded(0xFF6552C8.toInt(), 14f)
+            background = rounded(0xFF555555.toInt(), 14f)
             setPadding(dp(17), 0, dp(17), 0)
             setOnClickListener { saveName() }
         }
@@ -204,13 +209,13 @@ class MainActivity : Activity() {
         }
         peersHeader.addView(text("NEARBY RADIOS", 11f, 0xFFE8EAF5.toInt(), true),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        peerCountText = text("SCANNING", 10f, 0xFF9D8BFF.toInt(), true)
+        peerCountText = text("SCANNING", 10f, 0xFFE0E0E0.toInt(), true)
         peersHeader.addView(peerCountText)
         peersCard.addView(peersHeader)
         space(peersCard, 5)
         peersCard.addView(text(
             "Devices appear here automatically when they're on this Wi-Fi.",
-            12f, 0xFF929EBB.toInt(), false
+            12f, 0xFFB0B0B0.toInt(), false
         ))
         space(peersCard, 14)
         peersContainer = LinearLayout(this).apply {
@@ -221,12 +226,12 @@ class MainActivity : Activity() {
         space(page, 16)
 
         val talkCard = card()
-        talkCard.addView(text("PUSH TO TALK", 11f, 0xFF9D8BFF.toInt(), true).apply {
+        talkCard.addView(text("PUSH TO TALK", 11f, 0xFFE0E0E0.toInt(), true).apply {
             letterSpacing = 0.12f
             gravity = Gravity.CENTER
         })
         space(talkCard, 6)
-        selectedPeerText = text("Choose a nearby radio", 13f, 0xFFB9C3D9.toInt(), false).apply {
+        selectedPeerText = text("Choose a nearby radio", 13f, 0xFFD0D0D0.toInt(), false).apply {
             gravity = Gravity.CENTER
         }
         talkCard.addView(selectedPeerText)
@@ -273,14 +278,48 @@ class MainActivity : Activity() {
         }
 
         space(talkCard, 18)
+        val effectsCard = card()
+        effectsCard.addView(text("VOICE LAB", 11f, Color.WHITE, true))
+        space(effectsCard, 10)
+        val effectRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val effectButton = text("EFFECT: NORMAL", 12f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            background = rounded(0xFF303030.toInt(), 14f)
+            setOnClickListener {
+                val effects = listOf("NORMAL", "ROBOT", "DEEP", "CHIPMUNK")
+                val current = radio?.voiceEffect ?: "NORMAL"
+                val next = effects[(effects.indexOf(current) + 1) % effects.size]
+                radio?.voiceEffect = next
+                text = "EFFECT: " + next
+            }
+        }
+        effectRow.addView(effectButton, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val echoButton = text("ECHO: OFF", 12f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            background = rounded(0xFF303030.toInt(), 14f)
+            setOnClickListener {
+                val enabled = !(radio?.echoEnabled ?: false)
+                radio?.echoEnabled = enabled
+                text = if (enabled) "ECHO: ON" else "ECHO: OFF"
+            }
+        }
+        val echoParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(8) }
+        effectRow.addView(echoButton, echoParams)
+        effectsCard.addView(effectRow)
+        space(effectsCard, 8)
+        effectsCard.addView(text("Robot, deep and chipmunk filters. Effects apply to outgoing voice.", 11f, 0xFFBDBDBD.toInt(), false))
+        page.addView(effectsCard)
+        space(page, 18)
         talkCard.addView(text(
             "Release to stop. Keep this screen open while using Wizzizizy.",
-            12f, 0xFF929EBB.toInt(), false
+            12f, 0xFFB0B0B0.toInt(), false
         ).apply { gravity = Gravity.CENTER })
         page.addView(talkCard)
         space(page, 18)
 
-        page.addView(text("HOW TO CONNECT", 11f, 0xFF9D8BFF.toInt(), true).apply {
+        page.addView(text("HOW TO CONNECT", 11f, 0xFFE0E0E0.toInt(), true).apply {
             letterSpacing = 0.12f
         })
         space(page, 9)
@@ -291,7 +330,7 @@ class MainActivity : Activity() {
         space(page, 18)
         page.addView(text(
             "WIZZIZIZY V1.0  •  VOICE STAYS ON YOUR LOCAL NETWORK",
-            9f, 0xFF64708F.toInt(), true
+            9f, 0xFF999999.toInt(), true
         ).apply { gravity = Gravity.CENTER; letterSpacing = 0.06f })
 
         updatePeerList()
@@ -338,11 +377,11 @@ class MainActivity : Activity() {
         if (peers.isEmpty()) {
             peersContainer.addView(text(
                 "No radios found yet. Make sure the other phone is open and connected to this Wi-Fi.",
-                12f, 0xFF8996B4.toInt(), false
+                12f, 0xFFB0B0B0.toInt(), false
             ).apply {
                 gravity = Gravity.CENTER
                 setPadding(dp(12), dp(18), dp(12), dp(18))
-                background = rounded(0xFF111A30.toInt(), 14f)
+                background = rounded(0xFF242424.toInt(), 14f)
             })
             selectedPeerText.text = "Waiting for another radio"
             return
@@ -358,7 +397,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(13), dp(12), dp(13), dp(12))
                 background = rounded(
-                    if (isSelected) 0xFF29234D.toInt() else 0xFF111A30.toInt(),
+                    if (isSelected) 0xFF383838.toInt() else 0xFF242424.toInt(),
                     15f
                 )
                 isClickable = true
@@ -374,7 +413,7 @@ class MainActivity : Activity() {
                 textSize = 16f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.WHITE)
-                background = rounded(0xFF6856C9.toInt(), 13f)
+                background = rounded(0xFF606060.toInt(), 13f)
             }
             row.addView(avatar, LinearLayout.LayoutParams(dp(40), dp(40)))
 
@@ -383,11 +422,11 @@ class MainActivity : Activity() {
                 setPadding(dp(11), 0, dp(6), 0)
             }
             details.addView(text(peer.name, 14f, Color.WHITE, true))
-            details.addView(text(peer.address.hostAddress ?: "Local device", 10f, 0xFF929EBB.toInt(), false))
+            details.addView(text(peer.address.hostAddress ?: "Local device", 10f, 0xFFB0B0B0.toInt(), false))
             row.addView(details, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
             val tag = text(if (isSelected) "SELECTED" else "SELECT", 9f,
-                if (isSelected) 0xFFC9BCFF.toInt() else 0xFF9AA6C2.toInt(), true)
+                if (isSelected) 0xFFFFFFFF.toInt() else 0xFFB0B0B0.toInt(), true)
             row.addView(tag)
             peersContainer.addView(row)
             val params = row.layoutParams as LinearLayout.LayoutParams
@@ -411,7 +450,7 @@ class MainActivity : Activity() {
     private fun card(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16), dp(16), dp(16), dp(16))
-        background = rounded(0xFF1A2239.toInt(), 21f)
+        background = rounded(0xFF181818.toInt(), 21f)
     }
 
     private fun text(value: String, size: Float, color: Int, bold: Boolean): TextView =
@@ -437,8 +476,8 @@ class MainActivity : Activity() {
     private fun talkBackground(active: Boolean): GradientDrawable =
         GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
-            if (active) intArrayOf(0xFFFF6B82.toInt(), 0xFFCE345F.toInt())
-            else intArrayOf(0xFF9274FF.toInt(), 0xFF5743C8.toInt())
+            if (active) intArrayOf(0xFFAAAAAA.toInt(), 0xFF555555.toInt())
+            else intArrayOf(0xFFBDBDBD.toInt(), 0xFF777777.toInt())
         ).apply {
             shape = GradientDrawable.OVAL
             setStroke(dp(5), if (active) 0x44FFFFFF else 0x557E72FF)
@@ -454,7 +493,8 @@ class MainActivity : Activity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQUEST_AUDIO && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
-            Toast.makeText(this, "Microphone ready. Pick a radio and hold to talk.", Toast.LENGTH_LONG).show()
+            startKeepAliveService()
+            Toast.makeText(this, "Microphone ready. Radio can stay active in the background.", Toast.LENGTH_LONG).show()
         } else if (requestCode == REQUEST_AUDIO) {
             Toast.makeText(this, "You can discover radios, but microphone access is needed to speak.", Toast.LENGTH_LONG).show()
         }
@@ -465,9 +505,17 @@ class MainActivity : Activity() {
         super.onPause()
     }
 
+    private fun startKeepAliveService() {
+        try {
+            val intent = Intent(this, RadioKeepAliveService::class.java)
+            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+        } catch (_: Exception) {
+            if (::networkStatus.isInitialized) networkStatus.text = "Background service could not start"
+        }
+    }
+
     override fun onDestroy() {
-        radio?.shutdown()
-        radio = null
+        // RadioKeepAliveService owns the radio lifetime beyond this Activity.
         super.onDestroy()
     }
 
