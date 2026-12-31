@@ -13,10 +13,12 @@ class RadioKeepAliveService : Service() {
 
     companion object {
         @Volatile var pendingRadio: LanRadio? = null
+        @Volatile var instance: RadioKeepAliveService? = null
     }
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         radio = pendingRadio
         val channelId = "wizzizizy_radio"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -47,6 +49,7 @@ class RadioKeepAliveService : Service() {
     override fun onDestroy() {
         radio?.shutdown()
         radio = null
+        instance = null
         super.onDestroy()
     }
 }
