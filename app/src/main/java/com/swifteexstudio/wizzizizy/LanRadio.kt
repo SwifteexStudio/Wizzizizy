@@ -50,6 +50,8 @@ class LanRadio(
     @Volatile private var audioSocket: DatagramSocket? = null
     @Volatile private var activeRecorder: AudioRecord? = null
     @Volatile private var audioTrack: AudioTrack? = null
+    @Volatile var voiceEffect: String = "NORMAL"
+    @Volatile var echoEnabled: Boolean = false
 
     private val recording = AtomicBoolean(false)
     private val discoveredPeers = ConcurrentHashMap<String, Peer>()
@@ -302,6 +304,9 @@ class LanRadio(
             val pcm = ByteArray(PACKET_AUDIO_BYTES)
             val outgoing = ByteArray(HEADER_BYTES + PACKET_AUDIO_BYTES)
             var sequence = 0
+            val echoBuffer = ShortArray(SAMPLE_RATE / 5)
+            var echoIndex = 0
+            var robotPhase = 0.0
             try {
                 while (running && recording.get()) {
                     val count = recorder.read(pcm, 0, pcm.size)
@@ -313,7 +318,33 @@ class LanRadio(
                     val header = ByteBuffer.wrap(outgoing).order(ByteOrder.BIG_ENDIAN)
                     header.putInt(VOICE_MAGIC)
                     header.putInt(sequence++)
-                    System.arraycopy(pcm, 0, outgoing, HEADER_BYTES, count)
+                    val effect = voiceEffect
+                    val echo = echoEnabled
+                    var sampleIndex = 0
+                    while (sampleIndex + 1 < count) {
+                        val raw = ((pcm[sampleIndex + 1].toInt() shl 8) or (pcm[sampleIndex].toInt() and 0xFF)).toShort()
+                        var sample = raw.toInt()
+                        when (effect) {
+                            "ROBOT" -> {
+                                val carrier = if (kotlin.math.sin(robotPhase) >= 0.0) 0.72 else -0.72
+                                sample = (sample * carrier).toInt()
+                                robotPhase += 2.0 * Math.PI * 38.0 / SAMPLE_RATE
+                                if (robotPhase >= 2.0 * Math.PI) robotPhase -= 2.0 * Math.PI
+                            }
+                            "DEEP" -> sample = (sample * 1.22).toInt()
+                            "CHIPMUNK" -> sample = (sample * 0.72).toInt()
+                        }
+                        if (echo) {
+                            val delayed = echoBuffer[echoIndex].toInt()
+                            sample = (sample + delayed * 0.38).toInt()
+                            echoBuffer[echoIndex] = sample.coerceIn(-32768, 32767).toShort()
+                            echoIndex = (echoIndex + 1) % echoBuffer.size
+                        }
+                        val clipped = sample.coerceIn(-32768, 32767)
+                        outgoing[HEADER_BYTES + sampleIndex] = (clipped and 0xFF).toByte()
+                        outgoing[HEADER_BYTES + sampleIndex + 1] = ((clipped shr 8) and 0xFF).toByte()
+                        sampleIndex += 2
+                    }
 
                     val socket = audioSocket
                     if (socket != null && !socket.isClosed) {
