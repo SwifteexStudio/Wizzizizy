@@ -287,7 +287,7 @@ class MainActivity : Activity() {
             setPadding(dp(14), dp(13), dp(14), dp(13))
             background = rounded(0xFF303030.toInt(), 14f)
             setOnClickListener {
-                val effects = listOf("NORMAL", "ROBOT", "DEEP", "CHIPMUNK")
+                val effects = listOf("NORMAL", "ROBOT", "DISTORT", "WHISPER")
                 val current = radio?.voiceEffect ?: "NORMAL"
                 val next = effects[(effects.indexOf(current) + 1) % effects.size]
                 radio?.voiceEffect = next
@@ -309,7 +309,7 @@ class MainActivity : Activity() {
         effectRow.addView(echoButton, echoParams)
         effectsCard.addView(effectRow)
         space(effectsCard, 8)
-        effectsCard.addView(text("Robot, deep and chipmunk filters. Effects apply to outgoing voice.", 11f, 0xFFBDBDBD.toInt(), false))
+        effectsCard.addView(text("Robot, distortion and whisper filters. Effects apply to outgoing voice.", 11f, 0xFFBDBDBD.toInt(), false))
         page.addView(effectsCard)
         space(page, 18)
         talkCard.addView(text(
