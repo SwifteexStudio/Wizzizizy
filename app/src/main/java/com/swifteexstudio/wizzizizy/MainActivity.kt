@@ -37,6 +37,7 @@ class MainActivity : Activity() {
     private var peers: List<LanRadio.Peer> = emptyList()
     private var selectedPeerId: String? = null
     private var isTalking = false
+    private var keepAliveStarted = false
 
     private val preferences by lazy {
         getSharedPreferences("wizzizizy_settings", Context.MODE_PRIVATE)
@@ -288,7 +289,7 @@ class MainActivity : Activity() {
             setPadding(dp(14), dp(13), dp(14), dp(13))
             background = rounded(0xFF303030.toInt(), 14f)
             setOnClickListener {
-                val effects = listOf("NORMAL", "ROBOT", "DISTORT", "WHISPER")
+                val effects = listOf("NORMAL", "ROBOT", "DISTORT", "WHISPER", "ALIEN", "MEGAPHONE", "UNDERWATER", "BEE")
                 val current = radio?.voiceEffect ?: "NORMAL"
                 val next = effects[(effects.indexOf(current) + 1) % effects.size]
                 radio?.voiceEffect = next
@@ -310,7 +311,7 @@ class MainActivity : Activity() {
         effectRow.addView(echoButton, echoParams)
         effectsCard.addView(effectRow)
         space(effectsCard, 8)
-        effectsCard.addView(text("Robot, distortion and whisper filters. Effects apply to outgoing voice.", 11f, 0xFFBDBDBD.toInt(), false))
+        effectsCard.addView(text("Robot, alien, bee, megaphone, underwater and distortion effects. Effects apply to outgoing voice.", 11f, 0xFFBDBDBD.toInt(), false))
         page.addView(effectsCard)
         space(page, 18)
         talkCard.addView(text(
