@@ -510,6 +510,7 @@ class MainActivity : Activity() {
         try {
             val intent = Intent(this, RadioKeepAliveService::class.java)
             if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+            keepAliveStarted = true
         } catch (_: Exception) {
             if (::networkStatus.isInitialized) networkStatus.text = "Background service could not start"
         }
