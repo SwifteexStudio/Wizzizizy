@@ -11,8 +11,13 @@ import android.os.IBinder
 class RadioKeepAliveService : Service() {
     @Volatile private var radio: LanRadio? = null
 
+    companion object {
+        @Volatile var pendingRadio: LanRadio? = null
+    }
+
     override fun onCreate() {
         super.onCreate()
+        radio = pendingRadio
         val channelId = "wizzizizy_radio"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(channelId, "Wizzizizy radio", NotificationManager.IMPORTANCE_LOW)
