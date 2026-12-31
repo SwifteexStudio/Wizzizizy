@@ -307,6 +307,9 @@ class LanRadio(
             val echoBuffer = ShortArray(SAMPLE_RATE / 5)
             var echoIndex = 0
             var robotPhase = 0.0
+            var alienPhase = 0.0
+            var beePhase = 0.0
+            var lowPassState = 0.0
             try {
                 while (running && recording.get()) {
                     val count = recorder.read(pcm, 0, pcm.size)
@@ -333,6 +336,29 @@ class LanRadio(
                             }
                             "DISTORT" -> sample = (kotlin.math.tanh(sample / 6500.0) * 21000.0).toInt()
                             "WHISPER" -> sample = (kotlin.math.sign(sample.toDouble()) * kotlin.math.sqrt(kotlin.math.abs(sample).toDouble()) * 50.0).toInt()
+                            "ALIEN" -> {
+                                sample = (sample * kotlin.math.sin(alienPhase)).toInt()
+                                alienPhase += 2.0 * Math.PI * 73.0 / SAMPLE_RATE
+                                if (alienPhase >= 2.0 * Math.PI) alienPhase -= 2.0 * Math.PI
+                            }
+                            "MEGAPHONE" -> {
+                                lowPassState += (sample - lowPassState) * 0.12
+                                val band = sample - lowPassState
+                                sample = (kotlin.math.tanh(band / 5200.0) * 24500.0).toInt()
+                            }
+                            "UNDERWATER" -> {
+                                lowPassState += (sample - lowPassState) * 0.035
+                                val pulse = 0.72 + 0.28 * kotlin.math.sin(alienPhase)
+                                sample = (lowPassState * pulse).toInt()
+                                alienPhase += 2.0 * Math.PI * 2.2 / SAMPLE_RATE
+                                if (alienPhase >= 2.0 * Math.PI) alienPhase -= 2.0 * Math.PI
+                            }
+                            "BEE" -> {
+                                val carrier = if (kotlin.math.sin(beePhase) >= 0.0) 1.0 else -1.0
+                                sample = (sample * carrier * 0.8).toInt()
+                                beePhase += 2.0 * Math.PI * 115.0 / SAMPLE_RATE
+                                if (beePhase >= 2.0 * Math.PI) beePhase -= 2.0 * Math.PI
+                            }
                         }
                         if (echo) {
                             val delayed = echoBuffer[echoIndex].toInt()
