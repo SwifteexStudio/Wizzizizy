@@ -70,6 +70,7 @@ class MainActivity : Activity() {
         )
         radio?.start()
         RadioKeepAliveService.pendingRadio = radio
+        RadioKeepAliveService.instance?.attachRadio(radio!!)
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             startKeepAliveService()
         }
@@ -515,7 +516,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        // RadioKeepAliveService owns the radio lifetime beyond this Activity.
+        if (!keepAliveStarted) radio?.shutdown()
         super.onDestroy()
     }
 
