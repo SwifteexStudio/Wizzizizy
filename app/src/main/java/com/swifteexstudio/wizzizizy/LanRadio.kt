@@ -331,8 +331,8 @@ class LanRadio(
                                 robotPhase += 2.0 * Math.PI * 38.0 / SAMPLE_RATE
                                 if (robotPhase >= 2.0 * Math.PI) robotPhase -= 2.0 * Math.PI
                             }
-                            "DEEP" -> sample = (sample * 1.22).toInt()
-                            "CHIPMUNK" -> sample = (sample * 0.72).toInt()
+                            "DISTORT" -> sample = (kotlin.math.tanh(sample / 6500.0) * 21000.0).toInt()
+                            "WHISPER" -> sample = (kotlin.math.sign(sample.toDouble()) * kotlin.math.sqrt(kotlin.math.abs(sample).toDouble()) * 150.0).toInt()
                         }
                         if (echo) {
                             val delayed = echoBuffer[echoIndex].toInt()
