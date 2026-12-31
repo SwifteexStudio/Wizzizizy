@@ -501,7 +501,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
-        endTalking()
+        // Keep an active transmission alive while the app is minimized.
         super.onPause()
     }
 
